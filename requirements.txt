@@ -1,0 +1,9 @@
+# On RTX 50-series (Blackwell), install PyTorch with CUDA 12.8+:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+torch>=2.6.0
+torchvision>=0.21.0
+transformers>=4.47.0
+numpy>=1.26.0
+Pillow>=10.0.0
+matplotlib>=3.8.0
+tqdm>=4.66.0
