@@ -9,8 +9,8 @@ When decoded by an identical Conditional Rectified Flow (diffusion) decoder on h
 - **Frozen Encoder:** `facebook/vit-mae-huge` (ViT-H/14, 32 layers, `hidden_size=1280`, `patch_size=14`, pretrained on ImageNet-1K via masked pixel reconstruction).
 - **Feature Extraction Protocol:** Set `config.mask_ratio = 0.0` at inference so all 256 patches are visible; drop the CLS token (`last_hidden_state[:, 1:, :]`); mean-pool over the 256 spatial patch tokens to obtain $e \in \mathbb{R}^{1280}$; standardize per-dimension using training-set mean/std (`z-score`).
 - **Conditional Decoder:** Compact 64×64 Conditional UNet (~12M params; base channels `64`, channel multipliers `[1, 2, 4]`, ResBlocks with AdaGN conditioning on sinusoidal timestep $t$ + 2-layer MLP-projected $c \in \mathbb{R}^{1280}$, self-attention at 16×16 and 8×8) trained with **Rectified Flow (OT-CFM)** loss:
-  $$x_t = (1 - t) x_0 + t x_1, \quad x_1 \sim \mathcal{N}(0, I), \quad t \in [0, 1]$$
-  $$\mathcal{L}(\psi) = \mathbb{E}_{t, x_0, x_1} \left[ \| v_\psi(x_t, t, c) - (x_1 - x_0) \|_2^2 \right]$$
+  $$x_t = (1-t)x_0 + t x_1,\qquad x_1\sim\mathcal{N}(0,I),\qquad t\in[0,1]$$
+  $$\mathcal{L}(\psi)=\mathbb{E}_{t,x_0,x_1}\left[\left\|v_\psi(x_t,t,c)-(x_1-x_0)\right\|_2^2\right]$$
   with 10% random conditioning dropout ($c \leftarrow \mathbf{0}$) to enable both unconditional reference sampling ($\varnothing$) and CFG evaluation.
 
 ## 2. Proposed Variant (I-JEPA Representation + Identical Flow Decoder)
@@ -37,7 +37,7 @@ All diffusion metrics are computed strictly on held-out test images (e.g., a fix
    - **37-Breed Linear Probe Accuracy** on frozen embeddings.
 2. **Step-by-Step Retained Information Curve $R(t)$:**
    At each ODE step $t \in [1 \to 0]$, compute the one-step clean estimate $\hat{x}_0^{(k)}(t) = x_t^{(k)} - t \, v_\psi(x_t^{(k)}, t, c)$ across $K=16$ noise seeds, and normalize cross-sample variance against the unconditional model ($\varnothing$):
-   $$R(t) = 1 - \frac{\text{Var}_k\big(\hat{x}_0^{(k)}(t) \mid c\big)}{\text{Var}_k\big(\hat{x}_0^{(k)}(t) \mid \varnothing\big)}$$
+   $$R(t)=1-\frac{\mathbb{E}_{n}\!\left[\operatorname{Var}_{k}\left(\hat{x}_{0,n}^{(k)}(t)\mid c\right)\right]}{\mathbb{E}_{n}\!\left[\operatorname{Var}_{k}\left(\hat{x}_{0,n}^{(k)}(t)\mid\varnothing\right)\right]}$$
    ($R=0$: feature carries zero information; $R=1$: feature completely locks down the pixels.)
 3. **Frequency-Band Retained Information ($R_{\text{low}}, R_{\text{mid}}, R_{\text{high}}$):**
    Apply 2D FFT radial band-pass decomposition (Low = global shape/layout, Mid = parts like ears/snout, High = fine fur/texture) to $\hat{x}_0^{(k)}(t)$ to track which spatial frequencies lock in at each denoising step and at $t=0$.
