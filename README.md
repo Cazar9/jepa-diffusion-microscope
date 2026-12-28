@@ -13,7 +13,6 @@ A controlled, reproducible micro-research study comparing **I-JEPA** (`ViT-H/14`
 Pre-committed design, controls, and falsification criteria are documented in [PLAN.md](PLAN.md).
 
 ---
-
 ## 2. Method
 
 - **Matched Frozen Encoders (Only Independent Variable):**
@@ -25,15 +24,15 @@ Pre-committed design, controls, and falsification criteria are documented in [PL
 - **Diffusion Microscope (`src/core.py`):**
   - Trained with Rectified Flow (OT-CFM) velocity matching on straight paths $`x_t = (1-t)x_0 + t x_1`$, with $`x_1 \sim \mathcal{N}(0,I)`$ and 10% CFG dropout (`cond * 0`).
   - Integrated from $`t=1 \to 0`$ with a 50-step Heun ODE solver across $`K=16`$ shared noise seeds per held-out test image (`N=128` stratified across all 37 breeds).
-- At each probed step $`t`$, we compute the clean-image estimate $`\hat{x}_0(t) = x_t - t\,v_\psi(x_t, t, c)`$ and measure **Retained Information** relative to the unconditional model ($`\varnothing`$)—evaluated globally ($`R_{\text{all}}`$), across orthogonal 2D FFT radial bands ($`R_{\text{low}}, R_{\text{mid}}, R_{\text{high}}`$), and inside Oxford-IIIT Pet ground-truth trimaps ($`R_{\text{fg}}`$ pet vs. $`R_{\text{bg}}`$ background):
-    $$
-    R(t) = 1 - \frac{\mathbb{E}_{n}\left[\text{Var}_{k}\left(\hat{x}_{0,n}^{(k)}(t)\mid c\right)\right]}{\mathbb{E}_{n}\left[\text{Var}_{k}\left(\hat{x}_{0,n}^{(k)}(t)\mid\varnothing\right)\right]}
-    $$
+  - At each probed step $`t`$, we compute the clean-image estimate $`\hat{x}_0(t) = x_t - t\,v_\psi(x_t, t, c)`$ and measure **Retained Information** relative to the unconditional model ($`\varnothing`$)—evaluated globally ($`R_{\text{all}}`$), across orthogonal 2D FFT radial bands ($`R_{\text{low}}, R_{\text{mid}}, R_{\text{high}}`$), and inside Oxford-IIIT Pet ground-truth trimaps ($`R_{\text{fg}}`$ pet vs. $`R_{\text{bg}}`$ background):
 
-    evaluated globally ($`R_{\text{all}}`$), across orthogonal 2D FFT radial bands ($`R_{\text{low}}, R_{\text{mid}}, R_{\text{high}}`$), and inside Oxford-IIIT Pet ground-truth trimaps ($`R_{\text{fg}}`$ pet vs. $`R_{\text{bg}}`$ background).
+    $`\displaystyle R(t) = 1 - \frac{\mathbb{E}_{n}\left[\text{Var}_{k}\left(\hat{x}_{0,n}^{(k)}(t)\mid c\right)\right]}{\mathbb{E}_{n}\left[\text{Var}_{k}\left(\hat{x}_{0,n}^{(k)}(t)\mid\varnothing\right)\right]}`$
+
 - **Independent Semantic Evaluators (`src/eval.py`, `src/eval_breed.py`):**
   - Frozen `facebook/dinov2-small` CLS cosine similarity (`Sem-GT` vs. ground truth; `Sem-Pair` pairwise across $`K=16`$ samples).
   - Frozen `dinov2-small` 37-breed linear classifier trained on real `64×64` training images (**Real 64×64 Test Oracle:** Top-1 `93.77%`, Top-5 `99.78%`, Cat-vs-Dog Species `99.63%`), evaluated on `1,024` decoded images per checkpoint (`128 × 8`).
+
+---
 
 ## 3. Experimental Setup
 
