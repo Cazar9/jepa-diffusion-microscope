@@ -27,7 +27,9 @@ Pre-committed design, controls, and falsification criteria are documented in [PL
   - Integrated from $`t=1 \to 0`$ with a 50-step Heun ODE solver across $`K=16`$ shared noise seeds per held-out test image (`N=128` stratified across all 37 breeds).
   - At each probed step $`t`$, we compute the clean-image estimate $`\hat{x}_0(t) = x_t - t\,v_\psi(x_t, t, c)`$ and measure **Retained Information** relative to the unconditional model ($`\varnothing`$):
 
-$`\displaystyle R(t) = 1 - \frac{\mathbb{E}_{n}\!\left[\operatorname{Var}_{k}\left(\hat{x}_{0,n}^{(k)}(t)\mid c\right)\right]}{\mathbb{E}_{n}\!\left[\operatorname{Var}_{k}\left(\hat{x}_{0,n}^{(k)}(t)\mid\varnothing\right)\right]}`$
+$$
+R(t) = 1 - \frac{\mathbb{E}_{n}\!\left[\text{Var}_{k}\left(\hat{x}_{0,n}^{(k)}(t)\mid c\right)\right]}{\mathbb{E}_{n}\!\left[\text{Var}_{k}\left(\hat{x}_{0,n}^{(k)}(t)\mid\varnothing\right)\right]}
+$$
 
     evaluated globally ($`R_{\text{all}}`$), across orthogonal 2D FFT radial bands ($`R_{\text{low}}, R_{\text{mid}}, R_{\text{high}}`$), and inside Oxford-IIIT Pet ground-truth trimaps ($`R_{\text{fg}}`$ pet vs. $`R_{\text{bg}}`$ background).
 - **Independent Semantic Evaluators (`src/eval.py`, `src/eval_breed.py`):**
